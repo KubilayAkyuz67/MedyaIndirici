@@ -2,6 +2,7 @@ import io
 import os
 import sys
 import threading
+import traceback
 import certifi
 import yt_dlp
 
@@ -190,9 +191,15 @@ class MedyaIndiriciApp(App):
             self._log(f"[OK] {os.path.basename(d.get('filename', 'dosya'))}")
 
     def _worker(self, links, fmt):
+        if not hasattr(sys.stdout, "write"):
+            sys.stdout = io.StringIO()
+        if not hasattr(sys.stderr, "write"):
+            sys.stderr = io.StringIO()
+
         dl_dir = self._get_download_dir()
         ydl_opts = {
             "ignoreerrors": False,
+            "cachedir": False,
             "format": "bestaudio[ext=m4a]/bestaudio/best" if fmt == "audio" else "best[ext=mp4]/best",
             "outtmpl": os.path.join(dl_dir, "%(title)s.%(ext)s"),
             "progress_hooks": [self._hook],
@@ -217,7 +224,8 @@ class MedyaIndiriciApp(App):
                         if self.cancel_event.is_set():
                             raise DownloadCancelled()
                         failed += 1
-                        self._log(f"[HATA] {e}")
+                        tb = traceback.format_exc().strip().splitlines()[-3:]
+                        self._log(f"[HATA] {e}\n" + "\n".join(tb))
             if failed:
                 self._set_status(f"Tamamlandi ({failed} hatali).")
             else:
