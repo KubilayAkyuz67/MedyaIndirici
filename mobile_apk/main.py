@@ -200,7 +200,8 @@ class MedyaIndiriciApp(App):
         ydl_opts = {
             "ignoreerrors": False,
             "cachedir": False,
-            "format": "bestaudio[ext=m4a]/bestaudio/best" if fmt == "audio" else "best[ext=mp4]/best",
+            "extractor_args": {"youtube": {"player_client": ["android_vr", "tv", "web"]}},
+            "format": "bestaudio[ext=m4a]/bestaudio/18/best" if fmt == "audio" else "best[ext=mp4]/18/best",
             "outtmpl": os.path.join(dl_dir, "%(title)s.%(ext)s"),
             "progress_hooks": [self._hook],
             "logger": _YdlLogger(),
